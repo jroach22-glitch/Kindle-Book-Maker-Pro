@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#0f766e" name="theme-color"/>
+<title>Kindle Maker Pro (Single-file, WIRED — FIXED)</title>
+<style>
+    :root { --bg:#0b1320; --card:#0f172a; --text:#e5e7eb; --muted:#9ca3af; --accent:#0ea5a2; --border:#1f2937; --shade:rgba(255,255,255,.06); }
+    :root.light { --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#6b7280; --accent:#0f766e; --border:#e5e7eb; --shade:rgba(15,23,42,.05); }
+    *{box-sizing:border-box}
+    :root { --reader-font: serif; --reader-size: 16px; }
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji";line-height:1.5}
+    body{margin:0}
+    header,footer{max-width:1100px;margin:0 auto;padding:1rem}
+    header{display:flex;align-items:center;justify-content:space-between}
+    h1{font-size:clamp(1.25rem,2vw,1.6rem);margin:0}
+    h2{margin:0 0 .75rem}
+    .header-actions{display:flex;gap:.5rem}
+    main{max-width:1100px;margin:0 auto;padding:1rem;display:grid;gap:1rem}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1rem;box-shadow:0 6px 24px var(--shade)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+    @media (max-width:720px){.grid{grid-template-columns:1fr}}
+    label{display:grid;gap:.35rem;font-size:.95rem;color:var(--muted)}
+    input,select,textarea,button{font:inherit;color:var(--text)}
+    input,select,textarea{background:transparent;border:1px solid var(--border);padding:.65rem .75rem;border-radius:10px;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,162,0.3)}
+    .toolbar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.5rem}
+    button{background:var(--accent);color:#fff;border:none;padding:.65rem .9rem;border-radius:12px;cursor:pointer}
+    button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    textarea#manuscript{width:100%;min-height:14rem;resize:vertical;font-family:var(--reader-font);font-size:var(--reader-size);}
+    .cover{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:start;margin-top:.5rem}
+    #coverPreview{inline-size:150px;aspect-ratio:2/3;object-fit:cover;border:1px solid var(--border);border-radius:8px;background:#111827}
+    @media (max-width:720px){.cover{grid-template-columns:1fr}}
+    .actions{display:flex;flex-wrap:wrap;gap:.5rem}
+    output#status{display:block;margin-top:.5rem;color:var(--muted);min-height:1.25rem}
+    small{color:var(--muted)}
+    .modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.6)}
+    .modal[hidden]{display:none}
+    .modal-content{width:min(520px,92vw);background:var(--card);border:1px solid var(--border);padding:1rem;border-radius:12px}
+    footer{color:var(--muted);font-size:.95rem}
+  
+    /* Accessibility: skip link + section breaks (minimal) */
+    .skip-link{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+    .skip-link:focus{position:static;width:auto;height:auto;padding:.5rem .75rem;background:#eef2ff;border-radius:.5rem;display:inline-block;margin:.25rem}
+    hr.section-break{margin:1rem 0;border:0;border-top:1px solid var(--border, #e5e7eb)}
+    @media print{
+      .skip-link{display:none}
+      hr.section-break{break-after:page}
+    }
+    </style>
+
+<!-- Extended metadata -->
+<meta name="description" content="Kindle Maker Pro — Single-file ebook builder with EPUB, MOBI, DOCX, and HTML export.">
+<meta name="keywords" content="Kindle, EPUB, MOBI, DOCX, ebook, generator, writer, publishing, HTML, Table of Contents">
+<meta name="author" content="Kindle Maker Pro">
+<meta property="og:title" content="Kindle Maker Pro">
+<meta property="og:description" content="Build ebooks (EPUB, MOBI, DOCX, HTML) directly in your browser with full metadata, TOC, and cover support.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="cover.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kindle Maker Pro">
+<meta name="twitter:description" content="Generate ebooks with embedded metadata and cover art.">
+<meta name="twitter:image" content="cover.png">
+<link rel="manifest" href="manifest.json">
+
+</head>
+<body><a class="skip-link" href="#main">Skip to main content</a>
+<header>
+<h1>Kindle Maker Pro</h1>
+<div class="header-actions">
+<button class="ghost" id="bundleBtn" title="Bundle libraries for offline">📦</button>
+<button class="ghost" id="themeBtn" title="Toggle theme">🌙</button>
+</div>
+</header><hr aria-hidden="true" class="section-break"/>
+<main id="main" role="main">
+<section aria-labelledby="book-info" class="card">
+<h2 id="book-info">Book Info</h2>
+<div class="grid">
+<label>Title <input id="title" placeholder="My Book"/></label>
+<label>Author <input id="author" placeholder="Author Name"/></label>
+<label>Copyright <input id="rights" placeholder="© 2025 You. All rights reserved."/></label>
+<label>Template
+          <select id="template">
+<option value="novel">Novel (serif, justified)</option>
+<option value="nonfiction">Non-fiction (clean)</option>
+<option value="poetry">Poetry (wide)</option>
+</select>
+</label>
+<label>Chapter Regex
+          <input id="chapRegex" value="^(?:chapter|part|#)\s+\w[^\n]{0,80}$"/>
+<small>Lines matching this start a new chapter (JS regex, case-insensitive)</small>
+</label>
+<label>Paragraph style
+          <select id="paraStyle">
+<option selected="" value="indent">Indented</option>
+<option value="block">Block (spaced)</option>
+</select>
+</label>
+<label>Justify text
+          <select id="justify">
+<option selected="" value="yes">Yes</option>
+<option value="no">No</option>
+</select>
+</label>
+</div>
+<div class="cover">
+<div>
+<label>Cover image (JPG/PNG) <input accept="image/*" id="cover" type="file"/></label>
+<label>Cover mode
+            <select id="coverMode">
+<option selected="" value="fit">Fit</option>
+<option value="fill">Fill</option>
+</select>
+</label>
+</div>
+<img alt="Cover preview" id="coverPreview"/>
+</div>
+<div class="grid grid-2" style="margin-top:.75rem">
+<div>
+<label for="fontFamily">Reading font</label>
+<select id="fontFamily">
+<option selected="" value="serif">Serif (book style)</option>
+<option value="sans-serif">Sans-serif (clean)</option>
+</select>
+</div>
+<div>
+<label for="baseFontPx">Base text size</label>
+<input id="baseFontPx" max="24" min="12" step="1" type="number" value="16"/>
+<small class="muted">Pixels (EPUB + on-screen)</small>
+</div>
+</div>
+</section><hr aria-hidden="true" class="section-break"/>
+<section aria-labelledby="manuscript-2" class="card">
+<h2 id="manuscript-2">Manuscript</h2>
+<div class="toolbar">
+<button id="loadTxt">Load .txt/.md</button>
+<button id="loadDocx">Load .docx</button>
+<span id="wordCount">0 words</span>
+</div>
+<textarea id="manuscript" placeholder="Paste or type your manuscript here… Markdown supported (#, **bold**, _italics_, &gt; quote, * list)" rows="18"></textarea>
+</section><hr aria-hidden="true" class="section-break"/>
+<section aria-labelledby="export" class="card">
+<h2 id="export">Export</h2>
+<div class="actions">
+<button id="qaCheckBtn">Run QA Check</button>
+<button id="makeEpub">Generate EPUB</button>
+<button id="makeHtml">Generate HTML (with TOC)</button>
+<button id="makeDocx">Generate DOCX</button>
+<button id="makeMobi">Generate MOBI (AZW3)</button>
+<button id="shareBtn">Share</button>
+<button id="saveBtn">Save to device</button>
+</div>
+<output id="status"></output>
+</section>
+</main>
+<div class="modal" hidden="" id="iosModal">
+<div class="modal-content">
+<h3>iOS Save/Share Help</h3>
+<p>Your browser may not support file sharing directly. Please:</p>
+<ol>
+<li>Tap “Save” to download the file.</li>
+<li>Open the file in the <b>Files</b> app.</li>
+<li>Use <b>Share → Kindle</b> to send to your Kindle app.</li>
+</ol>
+<button id="closeModal">Got it</button>
+</div>
+</div>
+<div class="modal" hidden="" id="mobiModal">
+<div class="modal-content">
+<h3>Convert to Kindle format (AZW3/MOBI)</h3>
+<p>Kindle reads EPUB via Amazon’s Send-to-Kindle or can use AZW3/MOBI files. This app builds a standards-compliant EPUB in your browser.</p>
+<ol>
+<li><b>Recommended:</b> Email or upload the EPUB to your <b>Send-to-Kindle</b> address. Amazon will deliver it to your devices/apps.</li>
+<li><b>Offline/Local:</b> Use <b>Calibre</b> (free) → Add book (the EPUB) → Convert book → Output format <b>AZW3</b> (or MOBI) → Save to device.</li>
+</ol>
+<p><small>Note: In-browser conversion to AZW3/MOBI isn’t supported by Kindle’s tools; generating EPUB first preserves quality and metadata.</small></p>
+<div class="actions">
+<button id="qaCheckBtnModal">Run QA Check</button>
+<button id="closeMobiModal">Got it</button>
+</div>
+</div>
+</div>
+<footer>
+<span>Single-file version. (No service worker/manifest.)</span>
+</footer>
+<script>
+/* --- Minimal saveAs polyfill --- */
+(function(){
+  if (typeof window.saveAs === 'function') return;
+  window.saveAs = function(blob, filename){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename || 'download';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 100);
+  };
+// === DOCX fallback without external libraries (store-only ZIP) ===
+(function(){
+  function crc32(buf){
+    const table = (function(){
+      let c, table = new Uint32Array(256);
+      for (let n=0; n<256; n++) {
+        c = n;
+        for (let k=0; k<8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        table[n] = c >>> 0;
+      }
+      return table;
+    })();
+    let c = 0 ^ (-1);
+    for (let i=0; i<buf.length; i++) c = (c >>> 8) ^ table[(c ^ buf[i]) & 0xFF];
+    return (c ^ (-1)) >>> 0;
+  }
+  function dosTimeDate(d){
+    const year = d.getFullYear();
+    const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (Math.floor(d.getSeconds()/2));
+    const dosDate = ((year - 1980) << 9) | ((d.getMonth()+1) << 5) | d.getDate();
+    return {dosTime, dosDate};
+  }
+  function le16(n){ const b = new Uint8Array(2); b[0]=n&255; b[1]=(n>>>8)&255; return b; }
+  function le32(n){ const b = new Uint8Array(4); b[0]=n&255; b[1]=(n>>>8)&255; b[2]=(n>>>16)&255; b[3]=(n>>>24)&255; return b; }
+  function concat(parts){
+    let total=0; for(const p of parts) total += p.length;
+    const out = new Uint8Array(total);
+    let o=0; for(const p of parts){ out.set(p, o); o += p.length; }
+    return out;
+  }
+  function encUtf8(s){ return new TextEncoder().encode(s); }
+
+  function buildZip(files){
+    // files: [{name, data:Uint8Array, time:Date}]
+    const localRecords = [];
+    const centralRecords = [];
+    let offset = 0;
+    const now = new Date();
+    for (const f of files){
+      const nameBytes = encUtf8(f.name);
+      const data = f.data;
+      const crc = crc32(data);
+      const {dosTime, dosDate} = dosTimeDate(f.time || now);
+      const localHeader = concat([
+        le32(0x04034b50),    // local file header signature
+        le16(20),            // version needed to extract
+        le16(0),             // general purpose
+        le16(0),             // compression (0 = store)
+        le16(dosTime),       // last mod file time
+        le16(dosDate),       // last mod file date
+        le32(crc),           // CRC-32
+        le32(data.length),   // compressed size
+        le32(data.length),   // uncompressed size
+        le16(nameBytes.length), // file name length
+        le16(0),             // extra field length
+        nameBytes,
+        data
+      ]);
+      localRecords.push(localHeader);
+
+      const centralHeader = concat([
+        le32(0x02014b50),    // central file header signature
+        le16(20),            // version made by
+        le16(20),            // version needed
+        le16(0),             // general purpose
+        le16(0),             // compression
+        le16(dosTime),       // time
+        le16(dosDate),       // date
+        le32(crc),
+        le32(data.length),
+        le32(data.length),
+        le16(nameBytes.length),
+        le16(0),             // extra length
+        le16(0),             // file comment length
+        le16(0),             // disk number start
+        le16(0),             // internal file attributes
+        le32(0),             // external file attributes
+        le32(offset),        // relative offset of local header
+        nameBytes
+      ]);
+      centralRecords.push(centralHeader);
+      offset += localHeader.length;
+    }
+    const centralSize = centralRecords.reduce((a,b)=>a+b.length,0);
+    const centralOffset = offset;
+    const endRecord = concat([
+      le32(0x06054b50), // end of central directory signature
+      le16(0),          // number of this disk
+      le16(0),          // number of the disk with the start
+      le16(centralRecords.length), // total entries on this disk
+      le16(centralRecords.length), // total entries
+      le32(centralSize),           // size of the central directory
+      le32(centralOffset),         // offset of start of central directory
+      le16(0)                      // comment length
+    ]);
+    const zipBytes = concat([...localRecords, ...centralRecords, endRecord]);
+    return zipBytes;
+  }
+
+  function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  async function makeDocxLite(){
+    const title  = (titleEl?.value || 'Untitled').trim();
+    const author = (authorEl?.value || '').trim();
+    const rights = (rightsEl?.value || '').trim();
+    const text   = (manuscriptEl?.value || '').trim();
+    if (!title || !author || !text) { setStatus('❌ DOCX failed (missing title/author/text)'); return; }
+
+    const blocks = text.split(/\\n\\s*\\n/g);
+    const paras = blocks.map(block => {
+      const lines = block.split(/\\n/g).map(l => `<w:r><w:t>${esc(l)}</w:t></w:r>`).join('<w:br/>');
+      return `<w:p>${lines}</w:p>`;
+    }).join('');
+
+    const docXml =
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>${esc(title)}</w:t></w:r></w:p>
+    ${author ? `<w:p><w:r><w:t>${esc(author)}</w:t></w:r></w:p>` : ''}
+    ${rights ? `<w:p><w:r><w:t>${esc(rights)}</w:t></w:r></w:p>` : ''}
+    <w:p><w:r><w:t></w:t></w:r></w:p>
+    ${paras}
+    <w:sectPr/>
+  </w:body>
+</w:document>`;
+
+    const contentTypes =
+`<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+    const relsRoot =
+`<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+    const relsDoc =
+`<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`;
+
+    const files = [
+      { name: '[Content_Types].xml', data: new TextEncoder().encode(contentTypes) },
+      { name: '_rels/.rels', data: new TextEncoder().encode(relsRoot) },
+      { name: 'word/document.xml', data: new TextEncoder().encode(docXml) },
+      { name: 'word/_rels/document.xml.rels', data: new TextEncoder().encode(relsDoc) }
+    ];
+
+    setStatus('📄 Building DOCX (fallback)…');
+    const zipBytes = buildZip(files);
+    const blob = new Blob([zipBytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const fname = (title || 'book').replace(/[\\/:*?"<>|]+/g, '_') + '.docx';
+    saveAs(blob, fname);
+    setStatus('✅ DOCX saved');
+  }
+
+  // Wrapper that tries official docx lib first, falls back to lite if unavailable
+  window.__kmpDocxTrigger = async function(){
+    try {
+      await ensureDocx();
+    } catch(e){ /* ignore */ }
+    if (window.docx) {
+      try { await makeDocx(); return; } catch(e){ console.error(e); }
+    }
+    try { await makeDocxLite(); } catch(e){ console.error(e); setStatus('❌ DOCX failed'); }
+  };
+})();
+
+})();
+</script>
+<script>
+/* --- Kindle Maker Pro: FIXED wiring --- */
+(function () {
+  const JSZIP_KEY = 'kmp-jszip-b64@3.10.1';
+  const DOCX_KEY  = 'kmp-docx-b64@8.1.4';
+  const JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+  const DOCX_URL  = 'https://cdn.jsdelivr.net/npm/docx@8.1.4/build/index.js';
+
+  const $ = (sel) => document.querySelector(sel);
+  const statusEl   = $('#status');
+  const bundleBtn  = $('#bundleBtn');
+  const themeBtn   = $('#themeBtn');
+  const saveBtn    = $('#saveBtn');
+  const epubBtn    = $('#makeEpub');
+  const docxBtn    = $('#makeDocx');
+  const shareBtn   = $('#shareBtn');
+  const loadTxtBtn = $('#loadTxt');
+  const loadDocxBtn= $('#loadDocx');
+
+  const titleEl      = $('#title');
+  const authorEl     = $('#author');
+  const rightsEl     = $('#rights');
+  const manuscriptEl = $('#manuscript');
+  const chapRegexEl  = $('#chapRegex');
+  const paraStyleEl  = $('#paraStyle');
+  const justifyEl    = $('#justify');
+  const templateEl   = $('#template');
+  const coverEl      = $('#cover');
+  const coverModeEl  = $('#coverMode');
+  const coverPreview = $('#coverPreview');
+  const fontFamilyEl = document.querySelector('#fontFamily');
+  const baseFontPxEl = document.querySelector('#baseFontPx');
+  const wordCountEl  = document.querySelector('#wordCount');
+  const iosModal     = document.querySelector('#iosModal');
+  const closeModalBtn= document.querySelector('#closeModal');
+
+  let coverData = null; // { mime, bytes, dataUrl }
+
+  function setStatus(msg){
+    if (statusEl) {
+      try { statusEl.value = msg; } catch {}
+      statusEl.textContent = msg;
+    }
+  }
+
+  // --- Theme toggle ---
+  function applyTheme(theme) {
+    const root = document.documentElement;
+    if (theme === 'light') root.classList.add('light');
+    else root.classList.remove('light');
+  }
+  themeBtn && themeBtn.addEventListener('click', () => {
+    const root = document.documentElement;
+    const nowLight = !root.classList.contains('light');
+    applyTheme(nowLight ? 'light' : 'dark');
+    localStorage.setItem('kmp-theme', nowLight ? 'light' : 'dark');
+    setStatus(nowLight ? '🌞 Light theme' : '🌙 Dark theme');
+  });
+
+  // --- Reader font + size (on-screen) ---
+  function applyFontSettings(){
+    const raw = parseInt(baseFontPxEl?.value || '16', 10);
+    const clamped = Math.max(12, Math.min(24, isNaN(raw) ? 16 : raw));
+    if (baseFontPxEl && String(baseFontPxEl.value) !== String(clamped)) baseFontPxEl.value = clamped;
+    const fam = (fontFamilyEl?.value || 'serif');
+    const px  = clamped + 'px';
+    document.documentElement.style.setProperty('--reader-font', fam);
+    document.documentElement.style.setProperty('--reader-size', px);
+  }
+  fontFamilyEl && fontFamilyEl.addEventListener('change', applyFontSettings);
+  baseFontPxEl && baseFontPxEl.addEventListener('input', applyFontSettings);
+
+  // --- Save/restore form ---
+  function snapshotData() {
+    return {
+      title:       titleEl?.value ?? '',
+      author:      authorEl?.value ?? '',
+      rights:      rightsEl?.value ?? '',
+      manuscript:  manuscriptEl?.value ?? '',
+      chapRegex:   chapRegexEl?.value ?? '',
+      paraStyle:   paraStyleEl?.value ?? '',
+      justify:     justifyEl?.value ?? '',
+      template:    templateEl?.value ?? '',
+      coverMode:   coverModeEl?.value ?? '',
+      fontFamily:  fontFamilyEl?.value ?? 'serif',
+      baseFontPx:  baseFontPxEl?.value ?? '16',
+      coverData,   // persists in localStorage (base64 dataUrl + mime)
+      ts: Date.now()
+    };
+  }
+  function restoreData(data) {
+    try {
+      if (!data) return;
+      if (titleEl)      titleEl.value = data.title ?? titleEl.value;
+      if (authorEl)     authorEl.value = data.author ?? authorEl.value;
+      if (rightsEl)     rightsEl.value = data.rights ?? rightsEl.value;
+      if (manuscriptEl) manuscriptEl.value = data.manuscript ?? manuscriptEl.value;
+      if (chapRegexEl)  chapRegexEl.value = data.chapRegex ?? chapRegexEl.value;
+      if (paraStyleEl)  paraStyleEl.value = data.paraStyle ?? paraStyleEl.value;
+      if (justifyEl)    justifyEl.value = data.justify ?? justifyEl.value;
+      if (templateEl)   templateEl.value = data.template ?? templateEl.value;
+      if (coverModeEl)  coverModeEl.value = data.coverMode ?? coverModeEl.value;
+      if (fontFamilyEl && data?.fontFamily) fontFamilyEl.value = data.fontFamily;
+      if (baseFontPxEl && data?.baseFontPx) baseFontPxEl.value = data.baseFontPx;
+      if (data?.coverData) {
+        coverData = data.coverData;
+        coverPreview.src = data.coverData.dataUrl;
+      }
+      applyFontSettings();
+      updateWordCount();
+    } catch (e) { console.warn('Restore error', e); }
+  }
+  saveBtn && saveBtn.addEventListener('click', () => {
+    try {
+      const data = snapshotData();
+      localStorage.setItem('kmp-draft', JSON.stringify(data));
+      setStatus('💾 Draft saved locally');
+    } catch (e) {
+      console.error(e);
+      setStatus('❌ Save failed');
+    }
+  });
+
+  // --- Word count ---
+  function updateWordCount(){
+    const text = manuscriptEl?.value || '';
+    const words = (text.match(/[^\s]+/g) || []).length;
+    wordCountEl.textContent = words + (words === 1 ? ' word' : ' words');
+  }
+  manuscriptEl && manuscriptEl.addEventListener('input', updateWordCount);
+
+  // --- Cover preview + storage ---
+  coverEl && coverEl.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const mime = file.type || 'image/jpeg';
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    // chunked to avoid call stack issues with very large images
+    let binary=''; const chunk=0x8000;
+    for (let i=0;i<bytes.length;i+=chunk){ binary += String.fromCharCode.apply(null, bytes.subarray(i,i+chunk)); }
+    const b64 = btoa(binary);
+    const dataUrl = 'data:' + mime + ';base64,' + b64;
+    coverPreview.src = dataUrl;
+    coverData = { mime, bytes: Array.from(bytes), dataUrl };
+  });
+
+  // --- Load .txt/.md ---
+  async function pickTextFile(){
+    return new Promise((resolve) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.txt,.md,text/plain,markdown/text,*/*';
+      input.onchange = () => resolve(input.files && input.files[0]);
+      input.click();
+    });
+  }
+  loadTxtBtn && loadTxtBtn.addEventListener('click', async () => {
+    try {
+      const file = await pickTextFile();
+      if (!file) return;
+      const text = await file.text();
+      manuscriptEl.value = text;
+      updateWordCount();
+      setStatus('📄 Loaded: ' + (file.name || 'text'));
+    } catch (e) {
+      console.error(e); setStatus('❌ Could not load text/markdown');
+    }
+  });
+
+  // --- Ensure JSZip/docx presence ---
+  function scriptLoad(src){ 
+    return new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+  async function ensureJSZip(){
+    if (window.JSZip) return;
+    const jz = localStorage.getItem(JSZIP_KEY);
+    if (jz) { try{ eval(atob(jz)); return; } catch(e){ console.warn('JSZip eval failed', e); } }
+    await scriptLoad(JSZIP_URL);
+  }
+  async function ensureDocx(){
+    if (window.docx) return;
+    const dx = localStorage.getItem(DOCX_KEY);
+    if (dx) { try{ eval(atob(dx)); return; } catch(e){ console.warn('docx eval failed', e); } }
+    await scriptLoad(DOCX_URL);
+  }
+
+  // --- Load .docx (basic) ---
+  async function pickDocxFile(){
+    return new Promise((resolve) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      input.onchange = () => resolve(input.files && input.files[0]);
+      input.click();
+    });
+  }
+  loadDocxBtn && loadDocxBtn.addEventListener('click', async () => {
+    try {
+      await ensureJSZip();
+      const file = await pickDocxFile();
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(buf);
+      const docXmlFile = zip.file('word/document.xml');
+      if (!docXmlFile) throw new Error('Missing word/document.xml');
+      const docXml = await docXmlFile.async('string');
+      const xml = new DOMParser().parseFromString(docXml, 'application/xml');
+      const pNodes = Array.from(xml.getElementsByTagName('w:p'));
+      const getTexts = (node) => Array.from(node.getElementsByTagName('w:t')).map(t => t.textContent).join('');
+      const paragraphs = pNodes.map(p => getTexts(p)).join('\n\n');
+      manuscriptEl.value = paragraphs.trim();
+      updateWordCount();
+      setStatus('📄 Loaded DOCX: ' + (file.name || 'document'));
+    } catch (e) {
+      console.error(e); setStatus('❌ Could not load .docx');
+    }
+  });
+
+  // --- Bundler: cache libs and produce permanent single-file with embedded libs ---
+  async function fetchAsBase64(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' for ' + url);
+    const buf = await res.arrayBuffer();
+    let binary = '';
+    const bytes = new Uint8Array(buf);
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+  function buildPermanentHtml(currentHtml, b64Jz, b64Dx) {
+    const libsBlock = [
+      '<!-- Embedded libraries (base64) -->',
+      '<script>try{eval(atob("' + b64Jz + '"));}catch(e){console.warn(e);}</' + 'script>',
+      '<script>try{eval(atob("' + b64Dx + '"));}catch(e){console.warn(e);}</' + 'script>'
+    ].join('\n');
+
+    if (currentHtml.includes('</head>')) {
+      return currentHtml.replace('</head>', libsBlock + '\n</head>');
+    }
+    return libsBlock + currentHtml;
+  }
+  async function bundle() {
+    setStatus('⏳ Bundling libraries…');
+    try {
+      const [b64Jz, b64Dx] = await Promise.all([
+        localStorage.getItem(JSZIP_KEY) || fetchAsBase64(JSZIP_URL),
+        localStorage.getItem(DOCX_KEY)  || fetchAsBase64(DOCX_URL),
+      ]);
+      localStorage.setItem(JSZIP_KEY, b64Jz);
+      localStorage.setItem(DOCX_KEY,  b64Dx);
+      try { if (!window.JSZip) eval(atob(b64Jz)); } catch {}
+      try { if (!window.docx)  eval(atob(b64Dx)); } catch {}
+      setStatus('✅ Libraries cached. Tap again to save a permanent single-file.');
+
+      const html = buildPermanentHtml(document.documentElement.outerHTML, b64Jz, b64Dx);
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const name = (document.title || 'Kindle Maker Pro') + ' (Offline).html';
+      saveAs(blob, name);
+    } catch (e) {
+      console.error(e);
+      setStatus('❌ Could not bundle. Connect to the internet once, then try again.');
+    }
+  }
+  window.__kmpBundleBound = true;
+  bundleBtn && bundleBtn.addEventListener('click', bundle);
+
+  // --- Helpers for EPUB/DOCX content ---
+  function escapeXml(s){return String(s).replace(/[<>&'"]/g, function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c];});}
+  function normalizeNewlines(text){ return String(text).replace(/\r\n?/g, '\n'); }
+
+  function splitIntoSections(text, chapRegexStr){
+    const rx = new RegExp(chapRegexStr, 'i');
+    const lines = normalizeNewlines(text).split(/\n/);
+    const sections = [];
+    let current = { heading: null, paras: [] };
+    function pushCurrent(){
+      if (current.heading || current.paras.length){
+        sections.push(current);
+        current = { heading: null, paras: [] };
+      }
+    }
+    let buf = [];
+    for (const ln of lines){
+      if (rx.test(ln.trim())){
+        if (buf.length){ current.paras.push(buf.join('\n')); buf = []; }
+        pushCurrent();
+        current.heading = ln.trim();
+      } else if (ln.trim() === '') {
+        if (buf.length){ current.paras.push(buf.join('\n')); buf = []; }
+      } else {
+        buf.push(ln);
+      }
+    }
+    if (buf.length) current.paras.push(buf.join('\n'));
+    pushCurrent();
+    if (!sections.length) return [{ heading: null, paras: (normalizeNewlines(text).trim().split(/\n\s*\n/g)) }];
+    return sections;
+  }
+
+  function makeCssForTemplate({ fam, sizePx, paraStyle, justify, template }){
+    const base = [
+      'body{font-family:' + fam + ';font-size:' + sizePx + 'px;line-height:1.4;' + (justify==='yes'?'text-align:justify;':'') + '}',
+      'h1{margin:0 0 1em}',
+      'h2{margin:1.5em 0 .6em}'
+    ];
+    if (paraStyle === 'indent'){
+      base.push('p{margin:0 0 .75em; text-indent:1.5em;} p:first-child{ text-indent:0 } p + h2{margin-top:1.5em}');
+    } else {
+      base.push('p{margin:0 0 1em;} p + p{margin-top:1em}');
+    }
+    if (template === 'poetry'){
+      base.push('p{white-space:pre-wrap}');
+    }
+    return base.join('\n');
+  }
+
+  function paragraphsToXhtml(paras){
+    return paras.map(function(p){ return '<p>' + escapeXml(p).replace(/\n/g,'<br/>') + '</p>'; }).join('\n');
+  }
+
+  
+  // --- QA Validation ---
+  function runQA() {
+    const errors = [];
+    const warnings = [];
+
+    if (!titleEl?.value.trim()) errors.push("❌ Missing title");
+    if (!authorEl?.value.trim()) errors.push("❌ Missing author");
+    if (!manuscriptEl?.value.trim()) errors.push("❌ Manuscript is empty");
+
+    try {
+      new RegExp(chapRegexEl?.value || ".*", "i");
+    } catch (e) {
+      errors.push("❌ Invalid chapter regex");
+    }
+
+    if (!coverData) {
+      warnings.push("⚠ No cover image (optional)");
+    } else {
+      if (!coverData.dataUrl || !coverData.bytes) {
+        errors.push("❌ Invalid cover data");
+      }
+    }
+
+    if (errors.length) {
+      setStatus("❌ QA failed: " + errors.join(" | "));
+      return false;
+    }
+    if (warnings.length) {
+      setStatus("✅ Passed QA with warnings: " + warnings.join(" | "));
+    } else {
+      setStatus("✅ Passed QA");
+    }
+    return true;
+  }
+
+  const qaBtn = document.querySelector('#qaCheckBtn');
+  qaBtn && qaBtn.addEventListener('click', runQA);
+const qaBtnModal = document.querySelector('#qaCheckBtnModal');
+  qaBtnModal && qaBtnModal.addEventListener('click', runQA);
+
+  // --- EPUB generation (with chapters + optional cover) ---
+  async function makeEpub() {
+    await ensureJSZip();
+    const zip = new JSZip();
+
+    const bookTitle  = (titleEl?.value || 'Untitled').trim();
+    const bookAuthor = (authorEl?.value || 'Anonymous').trim();
+    const rights     = (rightsEl?.value || '').trim();
+    const fam = (fontFamilyEl?.value || 'serif');
+    const sizePx = Math.max(12, Math.min(24, parseInt(baseFontPxEl?.value || '16', 10)));
+    const paraStyle = paraStyleEl?.value || 'indent';
+    const justify = justifyEl?.value || 'yes';
+    const template = templateEl?.value || 'novel';
+    const sections = splitIntoSections(manuscriptEl?.value || '', chapRegexEl?.value || '^(?:chapter|part|#)\s+\w[^\n]{0,80}$');
+
+    zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
+    zip.file('META-INF/container.xml',
+`<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>`
+    );
+
+    const css = makeCssForTemplate({ fam, sizePx, paraStyle, justify, template });
+    zip.file('OEBPS/style.css', css);
+
+    const spineItems = [];
+    const manifestItems = ['<item id="css" href="style.css" media-type="text/css"/>' ];
+    let navXhtml = ['<?xml version="1.0" encoding="utf-8"?>',
+      '<!DOCTYPE html>',
+      '<html xmlns="http://www.w3.org/1999/xhtml">',
+      '<head><title>Table of Contents</title><meta charset="utf-8"/><link href="style.css" rel="stylesheet" type="text/css"/></head>',
+      '<body>',
+      '<h1>' + escapeXml(bookTitle) + '</h1>', '<ol>'];
+
+    if (coverData){
+      const bytes = new Uint8Array(coverData.bytes);
+      const ext = coverData.mime.indexOf('png') !== -1 ? 'png' : 'jpg';
+      zip.file('OEBPS/cover.' + ext, bytes);
+      manifestItems.push('<item id="cover-image" href="cover.' + ext + '" media-type="' + coverData.mime + '" properties="cover-image"/>');
+      const objectFit = (coverModeEl?.value || 'fit') === 'fill' ? 'cover' : 'contain';
+      const coverXhtml = '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml">\n<head>\n  <meta charset="utf-8"/>\n  <title>Cover</title>\n  <link href="style.css" rel="stylesheet" type="text/css"/>\n  <style>body,html{margin:0;padding:0;height:100%} .wrapper{height:100%;display:grid;place-items:center} img{max-width:100%;max-height:100%;object-fit:' + objectFit + ';}</style>\n</head>\n<body><div class="wrapper"><img src="cover.' + ext + '" alt="Cover"/></div></body>\n</html>';
+      zip.file('OEBPS/cover.xhtml', coverXhtml);
+      manifestItems.push('<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>');
+      spineItems.push('<itemref idref="cover"/>');
+    }
+
+    sections.forEach(function(sec, idx){
+      const id = 'sec' + (idx+1);
+      const heading = sec.heading ? escapeXml(sec.heading) : (idx===0 ? escapeXml(bookTitle) : 'Section ' + (idx+1));
+      const body = paragraphsToXhtml(sec.paras || []);
+      const xhtml = '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml">\n<head>\n  <title>' + heading + '</title>\n  <meta charset="utf-8"/>\n  <link href="style.css" rel="stylesheet" type="text/css"/>\n</head>\n<body>\n  <h2 id="' + id + '">' + heading + '</h2>\n  ' + body + '\n</body>\n</html>';
+      zip.file('OEBPS/' + id + '.xhtml', xhtml);
+      manifestItems.push('<item id="' + id + '" href="' + id + '.xhtml" media-type="application/xhtml+xml"/>');
+      spineItems.push('<itemref idref="' + id + '"/>');
+      navXhtml.push('<li><a href="' + id + '.xhtml#' + id + '">' + heading + '</a></li>');
+    });
+    navXhtml.push('</ol></body></html>');
+    zip.file('OEBPS/nav.xhtml', navXhtml.join(''));
+    manifestItems.push('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>');
+
+    const uuid = 'urn:uuid:' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+    const nowIso = new Date().toISOString().split('T')[0];
+    const opf = '<?xml version="1.0" encoding="utf-8"?>\n<package version="3.0" unique-identifier="BookId" xmlns="http://www.idpf.org/2007/opf">\n  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n    <dc:identifier id="BookId">' + uuid + '</dc:identifier>\n    <dc:title>' + escapeXml(bookTitle) + '</dc:title>\n    <dc:creator>' + escapeXml(bookAuthor) + '</dc:creator>\n    <dc:language>en</dc:language>\n    <meta property="dcterms:modified">' + nowIso + 'T00:00:00Z</meta>\n    ' + (rights ? '<dc:rights>' + escapeXml(rights) + '</dc:rights>' : '') + '\n  </metadata>\n  <manifest>\n    ' + manifestItems.join('\n    ') + '\n  </manifest>\n  <spine>\n    ' + spineItems.join('\n    ') + '\n  </spine>\n</package>';
+    zip.file('OEBPS/content.opf', opf);
+
+    setStatus('📕 Building EPUB…');
+    const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' });
+    const fname = (bookTitle || 'book').replace(/[\\/:*?"<>|]+/g, '_') + '.epub';
+    saveAs(blob, fname);
+    setStatus('✅ EPUB saved');
+  }
+  epubBtn && epubBtn.addEventListener('click', function(){ if (runQA()) makeEpub().catch(function(e){ console.error(e); setStatus('❌ EPUB failed'); }); });
+
+  // --- DOCX generation (docx library) ---
+  async function makeDocx() {
+    await ensureDocx();
+    const Document = window.docx.Document;
+    const Packer = window.docx.Packer;
+    const Paragraph = window.docx.Paragraph;
+    const TextRun = window.docx.TextRun;
+    const HeadingLevel = window.docx.HeadingLevel;
+
+    const bookTitle  = (titleEl?.value || 'Untitled').trim();
+    const bookAuthor = (authorEl?.value || '').trim();
+    const rights     = (rightsEl?.value || '').trim();
+    const text       = (manuscriptEl?.value || '').trim();
+
+    
+    const paras = [];
+// Insert cover if available
+    if (coverData) {
+      try {
+        const ImageRun = window.docx.ImageRun;
+        const bytes = new Uint8Array(coverData.bytes);
+        paras.push(new Paragraph({
+          children: [new ImageRun({ data: bytes, transformation: { width: 400, height: 600 } })]
+        }));
+        paras.push(new Paragraph({ text: '' }));
+      } catch (e) {
+        console.warn('Cover insert failed in DOCX', e);
+      }
+    }
+    if (bookTitle) paras.push(new Paragraph({ text: bookTitle, heading: HeadingLevel.TITLE }));
+    if (bookAuthor) paras.push(new Paragraph({ text: bookAuthor }));
+    if (rights) paras.push(new Paragraph({ text: rights }));
+    if (paras.length) paras.push(new Paragraph({ text: '' }));
+
+    text.split(/\n\s*\n/g).forEach(function(block){
+      const lines = block.split(/\n/g);
+      const runs = [];
+      lines.forEach(function(ln, i){
+        runs.push(new TextRun(ln));
+        if (i < lines.length - 1) runs.push(new TextRun({ text: '\n' }));
+      });
+      paras.push(new Paragraph({ children: runs }));
+      paras.push(new Paragraph({ text: '' }));
+    });
+
+    const doc = new Document({ sections: [{ properties: {}, children: paras }] });
+    setStatus('📄 Building DOCX…');
+    const blob = await Packer.toBlob(doc);
+    const fname = (bookTitle || 'book').replace(/[\\/:*?"<>|]+/g, '_') + '.docx';
+    saveAs(blob, fname);
+    setStatus('✅ DOCX saved');
+  }
+  docxBtn && docxBtn.addEventListener('click', function(){ if (!runQA()) return; const p = window.__kmpDocxTrigger && window.__kmpDocxTrigger(); if (p && typeof p.catch==='function') p.catch(function(e){ console.error(e); setStatus('❌ DOCX failed'); }); });
+
+  // --- Share current manuscript (best-effort) ---
+  shareBtn && shareBtn.addEventListener('click', async function(){
+    try {
+      const title = titleEl?.value || 'Manuscript';
+      const text  = manuscriptEl?.value || '';
+      if (navigator.canShare && navigator.canShare({ text: text, title: title })) {
+        await navigator.share({ title: title, text: text });
+        setStatus('🔗 Shared');
+      } else {
+        iosModal.hidden = false;
+      }
+    } catch (e) {
+      console.error(e);
+      iosModal.hidden = false;
+    }
+  });
+  closeModalBtn && closeModalBtn.addEventListener('click', function(){ iosModal.hidden = true; });
+
+  // --- Bundler control ---
+if (!window.__kmpBundleBound) {
+  bundleBtn && bundleBtn.addEventListener('click', bundle);
+  window.__kmpBundleBound = true;
+}
+// --- Helpers ---
+  function escapeForFilename(name){
+    return (name || 'book').replace(/[\\/:*?"<>|]+/g, '_');
+  }
+
+  // --- Init on DOM ready ---
+  (function init(){
+    applyTheme(localStorage.getItem('kmp-theme') || 'dark');
+    try {
+      const raw = localStorage.getItem('kmp-draft');
+      if (raw) restoreData(JSON.parse(raw));
+    } catch {}
+    applyFontSettings();
+    updateWordCount();
+  })();
+
+  const mobiBtn     = document.querySelector('#makeMobi');
+  const mobiModal   = document.querySelector('#mobiModal');
+  const closeMobiBtn= document.querySelector('#closeMobiModal');
+
+  // --- MOBI/AZW3 helper (via EPUB) ---
+  async function makeMobi(){
+    try {
+      setStatus('⚡ Creating EPUB first (required for Kindle conversion)…');
+      // Reuse EPUB generator, then show help
+      if (typeof makeEpub === 'function') {
+        await makeEpub();
+      } else {
+        // Fallback: trigger the EPUB button if function scope differs
+        epubBtn && epubBtn.click();
+      }
+      setStatus('✅ EPUB saved. See steps for Kindle delivery/conversion.');
+      if (mobiModal) mobiModal.hidden = false;
+    } catch (e) {
+      console.error(e);
+      setStatus('❌ Could not prepare MOBI/AZW3. Try saving EPUB and converting with Calibre or Send-to-Kindle.');
+    }
+  }
+
+  mobiBtn && mobiBtn.addEventListener('click', function(){ 
+    if (!runQA()) return; const maybe = makeMobi();
+    if (maybe && typeof maybe.catch === 'function') maybe.catch(function(e){ console.error(e); });
+  });
+  closeMobiBtn && closeMobiBtn.addEventListener('click', function(){ if (mobiModal) mobiModal.hidden = true; });
+
+  // --- HTML generation (standalone, with auto-TOC) ---
+  async function makeHtml() {
+    try {
+      const bookTitle  = (titleEl?.value || 'Untitled').trim();
+      const bookAuthor = (authorEl?.value || 'Anonymous').trim();
+      const rights     = (rightsEl?.value || '').trim();
+      const fam        = (fontFamilyEl?.value || 'serif');
+      const sizePx     = Math.max(12, Math.min(24, parseInt(baseFontPxEl?.value || '16', 10)));
+      const paraStyle  = paraStyleEl?.value || 'indent';
+      const justify    = justifyEl?.value || 'yes';
+      const template   = templateEl?.value || 'novel';
+      const chapRxStr  = chapRegexEl?.value || '^(?:chapter|part|#)\s+\w[^\n]{0,80}$';
+      
+      const sections = splitIntoSections(manuscriptEl?.value || '', chapRxStr);
+      const css = makeCssForTemplate({ fam, sizePx, paraStyle, justify, template });
+      
+      // Build TOC + body
+      let tocItems = [];
+      let bodyItems = [];
+      if (coverData) {
+        const ext = coverData.mime.indexOf('png') !== -1 ? 'png' : 'jpg';
+        // Embed cover as data URL (already present in coverData.dataUrl)
+        bodyItems.push('<div class="cover-wrapper"><img class="cover" src="' + coverData.dataUrl + '" alt="Cover"/></div>');
+      }
+      sections.forEach(function(sec, idx){
+        const id = 'sec' + (idx+1);
+        const heading = sec.heading ? escapeXml(sec.heading) : (idx===0 ? escapeXml(bookTitle) : 'Section ' + (idx+1));
+        tocItems.push('<li><a href="#' + id + '">' + heading + '</a></li>');
+        const body = (sec.paras || []).map(function(p){ return '<p>' + escapeXml(p).replace(/\n/g,'<br/>') + '</p>'; }).join('\n');
+        bodyItems.push('<section><h2 id="' + id + '">' + heading + '</h2>' + body + '</section>');
+      });
+      
+      const htmlDoc = [
+        '<!DOCTYPE html>',
+        '<html lang="en">',
+        '<head>',
+        '  <meta charset="utf-8"/>',
+        '  <meta name="viewport" content="width=device-width, initial-scale=1"/>',
+        '  <title>' + escapeXml(bookTitle) + '</title>',
+        '  <style>',
+        '    body{margin:0 auto;max-width:800px;padding:1.25rem 1rem;font-family:' + fam + ';font-size:' + sizePx + 'px;line-height:1.6;color:#111827;}',
+        '    header.toc{border-bottom:1px solid #e5e7eb;margin-bottom:1.25rem;padding-bottom:.75rem}',
+        '    h1{font-size:1.6em;margin:.2em 0 .3em}',
+        '    h2{margin:1.5em 0 .6em}',
+        '    nav ol{padding-left:1.25rem}',
+        '    nav a{text-decoration:none;color:#0f766e;}',
+        '    nav a:hover{text-decoration:underline;}',
+        '    p{margin:0 0 1em;' + (paraStyle==='indent' ? 'text-indent:1.5em;' : '') + (justify==='yes' ? 'text-align:justify;' : '') + '}',
+        '    p:first-child{ text-indent:0 }',
+        '    .meta{color:#6b7280;font-size:.95em}',
+        '    .cover-wrapper{display:grid;place-items:center;margin:1rem 0 1.5rem}',
+        '    img.cover{max-width:100%;height:auto;box-shadow:0 4px 18px rgba(0,0,0,.12);border-radius:8px}',
+        '    @media print{ a[href^="#"]::after{content:"";} }',
+        '  </style>',
+        '</head>',
+        '<body>',
+        '  <header class="toc">',
+        '    <h1>' + escapeXml(bookTitle) + '</h1>',
+        (bookAuthor ? '    <div class="meta">By ' + escapeXml(bookAuthor) + '</div>' : ''),
+        (rights ? '    <div class="meta">' + escapeXml(rights) + '</div>' : ''),
+        '    <nav aria-label="Table of contents">',
+        '      <strong>Contents</strong>',
+        '      <ol>' + tocItems.join('') + '</ol>',
+        '    </nav>',
+        '  </header>',
+        '  <main>',
+             bodyItems.join('\n'),
+        '  </main>',
+        '</body>',
+        '</html>'
+      ].join('\n');
+      
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      const fname = (bookTitle || 'book').replace(/[\\/:*?"<>|]+/g, '_') + ' — with TOC.html';
+      saveAs(blob, fname);
+      setStatus('✅ HTML (with TOC) saved');
+    } catch (e) {
+      console.error(e);
+      setStatus('❌ HTML export failed');
+    }
+  }
+  const htmlBtn = document.querySelector('#makeHtml');
+  htmlBtn && htmlBtn.addEventListener('click', function(){ 
+    if (!runQA()) return; const maybe = makeHtml();
+    if (maybe && typeof maybe.catch === 'function') maybe.catch(function(e){ console.error(e); });
+  });
+
+// === DOCX fallback without external libraries (store-only ZIP) ===
+(function(){
+  function crc32(buf){
+    const table = (function(){
+      let c, table = new Uint32Array(256);
+      for (let n=0; n<256; n++) {
+        c = n;
+        for (let k=0; k<8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        table[n] = c >>> 0;
+      }
+      return table;
+    })();
+    let c = 0 ^ (-1);
+    for (let i=0; i<buf.length; i++) c = (c >>> 8) ^ table[(c ^ buf[i]) & 0xFF];
+    return (c ^ (-1)) >>> 0;
+  }
+  function dosTimeDate(d){
+    const year = d.getFullYear();
+    const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (Math.floor(d.getSeconds()/2));
+    const dosDate = ((year - 1980) << 9) | ((d.getMonth()+1) << 5) | d.getDate();
+    return {dosTime, dosDate};
+  }
+  function le16(n){ const b = new Uint8Array(2); b[0]=n&255; b[1]=(n>>>8)&255; return b; }
+  function le32(n){ const b = new Uint8Array(4); b[0]=n&255; b[1]=(n>>>8)&255; b[2]=(n>>>16)&255; b[3]=(n>>>24)&255; return b; }
+  function concat(parts){
+    let total=0; for(const p of parts) total += p.length;
+    const out = new Uint8Array(total);
+    let o=0; for(const p of parts){ out.set(p, o); o += p.length; }
+    return out;
+  }
+  function encUtf8(s){ return new TextEncoder().encode(s); }
+
+  function buildZip(files){
+    // files: [{name, data:Uint8Array, time:Date}]
+    const localRecords = [];
+    const centralRecords = [];
+    let offset = 0;
+    const now = new Date();
+    for (const f of files){
+      const nameBytes = encUtf8(f.name);
+      const data = f.data;
+      const crc = crc32(data);
+      const {dosTime, dosDate} = dosTimeDate(f.time || now);
+      const localHeader = concat([
+        le32(0x04034b50),    // local file header signature
+        le16(20),            // version needed to extract
+        le16(0),             // general purpose
+        le16(0),             // compression (0 = store)
+        le16(dosTime),       // last mod file time
+        le16(dosDate),       // last mod file date
+        le32(crc),           // CRC-32
+        le32(data.length),   // compressed size
+        le32(data.length),   // uncompressed size
+        le16(nameBytes.length), // file name length
+        le16(0),             // extra field length
+        nameBytes,
+        data
+      ]);
+      localRecords.push(localHeader);
+
+      const centralHeader = concat([
+        le32(0x02014b50),    // central file header signature
+        le16(20),            // version made by
+        le16(20),            // version needed
+        le16(0),             // general purpose
+        le16(0),             // compression
+        le16(dosTime),       // time
+        le16(dosDate),       // date
+        le32(crc),
+        le32(data.length),
+        le32(data.length),
+        le16(nameBytes.length),
+        le16(0),             // extra length
+        le16(0),             // file comment length
+        le16(0),             // disk number start
+        le16(0),             // internal file attributes
+        le32(0),             // external file attributes
+        le32(offset),        // relative offset of local header
+        nameBytes
+      ]);
+      centralRecords.push(centralHeader);
+      offset += localHeader.length;
+    }
+    const centralSize = centralRecords.reduce((a,b)=>a+b.length,0);
+    const centralOffset = offset;
+    const endRecord = concat([
+      le32(0x06054b50), // end of central directory signature
+      le16(0),          // number of this disk
+      le16(0),          // number of the disk with the start
+      le16(centralRecords.length), // total entries on this disk
+      le16(centralRecords.length), // total entries
+      le32(centralSize),           // size of the central directory
+      le32(centralOffset),         // offset of start of central directory
+      le16(0)                      // comment length
+    ]);
+    const zipBytes = concat([...localRecords, ...centralRecords, endRecord]);
+    return zipBytes;
+  }
+
+  function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  async function makeDocxLite(){
+    const title  = (titleEl?.value || 'Untitled').trim();
+    const author = (authorEl?.value || '').trim();
+    const rights = (rightsEl?.value || '').trim();
+    const text   = (manuscriptEl?.value || '').trim();
+    if (!title || !author || !text) { setStatus('❌ DOCX failed (missing title/author/text)'); return; }
+
+    const blocks = text.split(/\\n\\s*\\n/g);
+    const paras = blocks.map(block => {
+      const lines = block.split(/\\n/g).map(l => `<w:r><w:t>${esc(l)}</w:t></w:r>`).join('<w:br/>');
+      return `<w:p>${lines}</w:p>`;
+    }).join('');
+
+    const docXml =
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>${esc(title)}</w:t></w:r></w:p>
+    ${author ? `<w:p><w:r><w:t>${esc(author)}</w:t></w:r></w:p>` : ''}
+    ${rights ? `<w:p><w:r><w:t>${esc(rights)}</w:t></w:r></w:p>` : ''}
+    <w:p><w:r><w:t></w:t></w:r></w:p>
+    ${paras}
+    <w:sectPr/>
+  </w:body>
+</w:document>`;
+
+    const contentTypes =
+`<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+    const relsRoot =
+`<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+    const relsDoc =
+`<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`;
+
+    const files = [
+      { name: '[Content_Types].xml', data: new TextEncoder().encode(contentTypes) },
+      { name: '_rels/.rels', data: new TextEncoder().encode(relsRoot) },
+      { name: 'word/document.xml', data: new TextEncoder().encode(docXml) },
+      { name: 'word/_rels/document.xml.rels', data: new TextEncoder().encode(relsDoc) }
+    ];
+
+    setStatus('📄 Building DOCX (fallback)…');
+    const zipBytes = buildZip(files);
+    const blob = new Blob([zipBytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const fname = (title || 'book').replace(/[\\/:*?"<>|]+/g, '_') + '.docx';
+    saveAs(blob, fname);
+    setStatus('✅ DOCX saved');
+  }
+
+  // Wrapper that tries official docx lib first, falls back to lite if unavailable
+  window.__kmpDocxTrigger = async function(){
+    try {
+      await ensureDocx();
+    } catch(e){ /* ignore */ }
+    if (window.docx) {
+      try { await makeDocx(); return; } catch(e){ console.error(e); }
+    }
+    try { await makeDocxLite(); } catch(e){ console.error(e); setStatus('❌ DOCX failed'); }
+  };
+})();
+
+})();
+</script>
+</body>
+</html>
